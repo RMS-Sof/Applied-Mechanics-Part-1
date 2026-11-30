@@ -1,0 +1,671 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Statics Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: left topic index + one topic per view (theory, equations, simulator, worked example).
+   Colour carries meaning: orange = applied force, teal = resultant / reaction, indigo = moment. Phones get a sticky pill bar. */
+:root{
+  --bg:#f1f4f7; --surface:#ffffff; --surface2:#e6ecf2; --ink:#13202b; --muted:#566574; --line:#d2dbe4;
+  --f:#d9480f; --fs:#fde8dd; --r:#0b7285; --m:#4a5bd1; --ok:#17794b; --bad:#b3261e;
+  --fd:'Barlow Semi Condensed',system-ui,sans-serif; --fb:'IBM Plex Sans',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e141a; --surface:#151d25; --surface2:#1c2631; --ink:#e6edf4; --muted:#92a1b1; --line:#27343f;
+  --f:#ff8a55; --fs:#3a2216; --r:#3cc4dc; --m:#9aa8ff; --ok:#4cc48a; --bad:#ff7a70; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141a; --surface:#151d25; --surface2:#1c2631; --ink:#e6edf4; --muted:#92a1b1; --line:#27343f;
+  --f:#ff8a55; --fs:#3a2216; --r:#3cc4dc; --m:#9aa8ff; --ok:#4cc48a; --bad:#ff7a70; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.65 var(--fb);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:1200px;margin:0 auto;padding-block:1.6rem 3rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-bottom:1.2rem;border-bottom:1px solid var(--line);margin-bottom:1.2rem}
+.eyebrow{font:500 .72rem var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 .3rem}
+h1{font:700 clamp(1.9rem,4.5vw,2.8rem)/1.05 var(--fd);margin:0 0 .5rem;text-wrap:balance;letter-spacing:.005em;text-transform:uppercase}
+.lede{max-width:68ch;color:var(--muted);margin:0}
+.key{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-top:.8rem;font:500 .78rem var(--fm)}
+.key span::before{content:"";display:inline-block;width:18px;height:3px;margin-right:.45rem;vertical-align:middle}
+.key .kf::before{background:var(--f)} .key .kr::before{background:var(--r)} .key .km::before{background:var(--m)}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:2.2rem;align-items:start}
+.nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:.15rem}
+.grp{display:flex;flex-direction:column;gap:.1rem;margin-bottom:.9rem}
+.grp-t{font:600 .7rem var(--fm);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem;color:var(--f)}
+.grp-t.r{color:var(--muted)}
+.nav a{color:var(--ink);text-decoration:none;padding:.4rem .6rem;border-radius:6px;font-size:.92rem}
+.nav a:hover{background:var(--surface2)}
+.nav a[aria-current="page"]{background:var(--surface2);font-weight:600;box-shadow:inset 0 -2px 0 var(--f)}
+.nav a[aria-current="page"].r{box-shadow:inset 0 -2px 0 var(--muted)}
+main{min-width:0}
+.view{--ac:var(--f)} .view.v-r{--ac:var(--muted)}
+.view h2{font:700 clamp(1.5rem,3.2vw,2.1rem)/1.15 var(--fd);margin:0 0 .3rem;text-wrap:balance;text-transform:uppercase;letter-spacing:.01em}
+.tag{display:inline-block;font:500 .72rem var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-bottom:.5rem}
+.view h3{font:700 1.15rem var(--fd);margin:1.8rem 0 .5rem;text-transform:uppercase;letter-spacing:.02em}
+.view p{max-width:74ch;margin:.5rem 0}
+.view ul,.view ol{max-width:74ch;padding-left:1.2rem;margin:.5rem 0} .view li{margin:.25rem 0}
+.eq{font-family:'Cambria Math','STIX Two Math','Times New Roman',serif;font-size:1.15rem;background:var(--surface2);padding:.65rem 1rem;border-radius:6px;margin:.7rem 0;overflow-x:auto;max-width:74ch;white-space:nowrap}
+.note{font-size:.84rem;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;margin:1rem 0}
+.panel>h3{margin:0 0 .7rem;font:600 .78rem var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--ac)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem 1.4rem;margin-bottom:.9rem}
+.f{display:flex;flex-direction:column;gap:.25rem;min-width:0;font-size:.85rem;color:var(--muted)}
+.f b{font:500 .85rem var(--fm);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+select,input[type=number]{font:500 .9rem var(--fm);padding:.4rem .5rem;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem .9rem;margin:.7rem 0}
+.k{min-width:0;border-top:1px solid var(--line);padding-top:.35rem}
+.k span{display:block;font-size:.72rem;color:var(--muted);letter-spacing:.03em}
+.k div{font:500 .95rem var(--fm);overflow-wrap:anywhere}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.8rem;margin-top:.6rem}
+svg{display:block;width:100%;height:auto;max-width:100%}
+svg text{font:11px var(--fm);fill:var(--muted)}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.status{display:inline-block;font:500 .82rem var(--fm);padding:.15rem .6rem;border-radius:99px;background:var(--surface2)}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+.worked{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.2rem 1.1rem 1rem;margin:1rem 0}
+.worked h3{font:600 .78rem var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--ac);margin:1rem 0 .3rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .72rem var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto;max-width:100%}
+td.m,.num td{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.85rem}
+td.m{white-space:nowrap}
+.num td input{padding:.3rem .4rem;min-width:70px}
+button{font:500 .9rem var(--fb);padding:.5rem .9rem;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{background:var(--surface2)}
+.opt{display:block;width:100%;text-align:left;margin:.4rem 0}
+.opt.right{border-color:var(--ok);color:var(--ok)} .opt.wrong{border-color:var(--bad);color:var(--bad)}
+.prog{height:4px;background:var(--surface2);border-radius:2px;margin-bottom:.8rem} .prog div{height:100%;background:var(--ac);border-radius:2px}
+:focus-visible{outline:2px solid var(--ac,var(--f));outline-offset:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .nav{top:env(safe-area-inset-top,0px);flex-direction:row;overflow-x:auto;white-space:nowrap;background:var(--bg);padding:.5rem 0;border-bottom:1px solid var(--line);z-index:20;gap:.3rem}
+  .grp{display:contents} .grp-t{display:none}
+  .nav a{border:1px solid var(--line);border-radius:99px;padding:.3rem .8rem;flex:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">SPPU · First-Year Engineering · Applied Mechanics</p>
+  <h1>Statics Lab</h1>
+  <p class="lede">Force systems, resultants and equilibrium, each with a live simulator and a worked example. Topic coverage follows the usual first-year treatment; verify against your current SPPU syllabus.</p>
+  <div class="key" aria-label="Colour key"><span class="kf">applied force</span><span class="kr">resultant / reaction</span><span class="km">moment</span></div>
+</header>
+
+<div class="shell">
+<nav class="nav" aria-label="Topics">
+  <div class="grp"><span class="grp-t">Force systems</span>
+    <a href="#force-systems">Forces &amp; concurrent resultant</a>
+    <a href="#moments">Moment &amp; couple</a>
+    <a href="#resultant">General resultant</a></div>
+  <div class="grp"><span class="grp-t">Equilibrium</span>
+    <a href="#equilibrium">FBD &amp; Lami's theorem</a>
+    <a href="#beams">Beam reactions</a></div>
+  <div class="grp"><span class="grp-t r">Revision</span>
+    <a class="r" href="#practice">Practice quiz</a>
+    <a class="r" href="#formulae">Formula sheet</a></div>
+</nav>
+
+<main>
+<!-- ============ FORCE SYSTEMS ============ -->
+<section class="view" id="v-force-systems" hidden>
+  <span class="tag">Force systems</span>
+  <h2>Forces and the resultant of concurrent forces</h2>
+  <p>A force is a vector: it has magnitude, direction and a point of application. By the principle of transmissibility, a force may be slid along its line of action without changing its external effect on a rigid body.</p>
+  <h3>Classification of coplanar force systems</h3>
+  <div class="tw"><table>
+    <tr><th>System</th><th>Description</th></tr>
+    <tr><td>Collinear</td><td>All forces share one line of action</td></tr>
+    <tr><td>Concurrent</td><td>Lines of action meet at one point</td></tr>
+    <tr><td>Parallel</td><td>Lines of action are parallel (like: same sense, unlike: opposite)</td></tr>
+    <tr><td>Non-concurrent, non-parallel (general)</td><td>Lines of action neither meet at a point nor run parallel</td></tr>
+  </table></div>
+  <p>The <b>resultant</b> is the single force that has the same external effect as the whole system. For two forces <i>P</i> and <i>Q</i> at angle α the parallelogram law gives:</p>
+  <div class="eq">R = √(P² + Q² + 2PQ cos α) &nbsp;&nbsp; tan φ = Q sin α / (P + Q cos α)</div>
+  <p>For any number of concurrent forces, resolve each into components and add them:</p>
+  <div class="eq">R<sub>x</sub> = ΣF<sub>x</sub> &nbsp; R<sub>y</sub> = ΣF<sub>y</sub> &nbsp; R = √(R<sub>x</sub>² + R<sub>y</sub>²) &nbsp; θ = tan⁻¹(R<sub>y</sub>/R<sub>x</sub>)</div>
+  <p class="note">Take the quadrant of θ from the signs of R<sub>x</sub> and R<sub>y</sub>; the simulator uses atan2 and reports 0°–360°.</p>
+
+  <div class="panel">
+    <h3>Simulator · three concurrent forces</h3>
+    <div class="ctl">
+      <label class="f"><span>F₁ <b id="fs-f1l"></b></span><input type="range" id="fs-f1" data-w="fs" min="0" max="100" step="1" value="40"></label>
+      <label class="f"><span>θ₁ <b id="fs-a1l"></b></span><input type="range" id="fs-a1" data-w="fs" min="0" max="360" step="1" value="20"></label>
+      <label class="f"><span>F₂ <b id="fs-f2l"></b></span><input type="range" id="fs-f2" data-w="fs" min="0" max="100" step="1" value="60"></label>
+      <label class="f"><span>θ₂ <b id="fs-a2l"></b></span><input type="range" id="fs-a2" data-w="fs" min="0" max="360" step="1" value="110"></label>
+      <label class="f"><span>F₃ <b id="fs-f3l"></b></span><input type="range" id="fs-f3" data-w="fs" min="0" max="100" step="1" value="30"></label>
+      <label class="f"><span>θ₃ <b id="fs-a3l"></b></span><input type="range" id="fs-a3" data-w="fs" min="0" max="360" step="1" value="250"></label>
+    </div>
+    <div class="plots">
+      <svg id="fs-s1" viewBox="0 0 320 320" role="img" aria-label="Concurrent forces and their resultant"></svg>
+      <svg id="fs-s2" viewBox="0 0 320 320" role="img" aria-label="Polygon of forces closed by the resultant"></svg>
+    </div>
+    <p class="note">Left: forces from a common point, with the resultant and its components. Right: polygon law, forces placed head to tail; the closing side is the resultant. Angles are measured counter-clockwise from +x.</p>
+    <div class="tw num"><table id="fs-tab"></table></div>
+    <div class="kv">
+      <div class="k"><span>Resultant R</span><div id="fs-R"></div></div>
+      <div class="k"><span>Direction θ from +x</span><div id="fs-th"></div></div>
+    </div>
+  </div>
+
+  <div class="worked">
+    <h3>Worked example</h3>
+    <p>Forces of 30 N and 40 N act at 90°. R = √(30² + 40² + 0) = 50 N. The direction from the 30 N force is φ = tan⁻¹(40 sin 90° / (30 + 40 cos 90°)) = tan⁻¹(40/30) = 53.13°.</p>
+  </div>
+</section>
+
+<!-- ============ MOMENTS ============ -->
+<section class="view" id="v-moments" hidden>
+  <span class="tag">Force systems</span>
+  <h2>Moment, Varignon's theorem and couples</h2>
+  <p>The moment of a force about a point O measures its tendency to rotate the body about O. It equals the force times the perpendicular distance from O to the line of action. Counter-clockwise is taken as positive.</p>
+  <div class="eq">M<sub>O</sub> = F · d &nbsp;&nbsp; (N·m) &nbsp;&nbsp; = x F<sub>y</sub> − y F<sub>x</sub> for a force acting at (x, y)</div>
+  <p><b>Varignon's theorem.</b> The moment of a force about a point equals the algebraic sum of the moments of its components about that point. It also holds for a resultant and the forces it replaces: M<sub>O</sub>(R) = ΣM<sub>O</sub>(F).</p>
+  <p><b>Couple.</b> Two equal, opposite, parallel forces with different lines of action form a couple. It produces rotation only (resultant force is zero) and its moment is the same about every point.</p>
+  <div class="eq">M<sub>couple</sub> = F · d &nbsp;&nbsp; (d = perpendicular distance between the forces)</div>
+  <p><b>Force–couple system.</b> A force F can be moved parallel to itself through a distance d if a couple of moment F·d is added.</p>
+
+  <div class="panel">
+    <h3>Simulator · moment of a force about O</h3>
+    <div class="ctl">
+      <label class="f"><span>Force F <b id="mo-fl"></b></span><input type="range" id="mo-f" data-w="mo" min="10" max="100" step="1" value="50"></label>
+      <label class="f"><span>Direction θ <b id="mo-tl"></b></span><input type="range" id="mo-t" data-w="mo" min="0" max="360" step="1" value="30"></label>
+      <label class="f"><span>Point of application x <b id="mo-xl"></b></span><input type="range" id="mo-x" data-w="mo" min="-5" max="5" step="0.1" value="3"></label>
+      <label class="f"><span>Point of application y <b id="mo-yl"></b></span><input type="range" id="mo-y" data-w="mo" min="-5" max="5" step="0.1" value="2"></label>
+    </div>
+    <svg id="mo-svg" viewBox="0 0 360 360" role="img" aria-label="Force, line of action and moment arm about the origin" style="max-width:480px;margin:0 auto"></svg>
+    <div class="kv">
+      <div class="k"><span>F<sub>x</sub>, F<sub>y</sub></span><div id="mo-c"></div></div>
+      <div class="k"><span>x·F<sub>y</sub> (component moment)</span><div id="mo-a"></div></div>
+      <div class="k"><span>−y·F<sub>x</sub> (component moment)</span><div id="mo-b"></div></div>
+      <div class="k"><span>M<sub>O</sub> (Varignon)</span><div id="mo-m"></div></div>
+      <div class="k"><span>Moment arm d = |M<sub>O</sub>|/F</span><div id="mo-d"></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Calculator · couple moment</h3>
+    <div class="ctl">
+      <label class="f"><span>Each force F <b id="cp-fl"></b></span><input type="range" id="cp-f" data-w="cp" min="5" max="100" step="1" value="40"></label>
+      <label class="f"><span>Separation d <b id="cp-dl"></b></span><input type="range" id="cp-d" data-w="cp" min="0.1" max="5" step="0.1" value="1.5"></label>
+    </div>
+    <div class="kv"><div class="k"><span>Couple moment M = F·d</span><div id="cp-m"></div></div></div>
+  </div>
+
+  <div class="worked">
+    <h3>Worked example</h3>
+    <p>A 50 N force at 30° above the x-axis acts at the point (3 m, 2 m). F<sub>x</sub> = 43.30 N, F<sub>y</sub> = 25 N.</p>
+    <div class="eq">M<sub>O</sub> = x F<sub>y</sub> − y F<sub>x</sub> = 3(25) − 2(43.30) = −11.6 N·m</div>
+    <p>The negative sign means clockwise. The moment arm is d = 11.6/50 = 0.232 m, which agrees with the perpendicular distance from O to the line of action.</p>
+  </div>
+</section>
+
+<!-- ============ RESULTANT ============ -->
+<section class="view" id="v-resultant" hidden>
+  <span class="tag">Force systems</span>
+  <h2>Resultant of a general coplanar system</h2>
+  <p>Reduce the system to a force at O plus a couple, then place the single resultant where its moment equals the couple.</p>
+  <ol>
+    <li>R<sub>x</sub> = ΣF<sub>x</sub>, R<sub>y</sub> = ΣF<sub>y</sub>, so R = √(R<sub>x</sub>² + R<sub>y</sub>²).</li>
+    <li>M<sub>O</sub> = ΣM<sub>O</sub> = Σ(x F<sub>y</sub> − y F<sub>x</sub>).</li>
+    <li>Locate the line of action with Varignon's theorem.</li>
+  </ol>
+  <div class="eq">x-intercept = M<sub>O</sub>/R<sub>y</sub> &nbsp;&nbsp; y-intercept = −M<sub>O</sub>/R<sub>x</sub> &nbsp;&nbsp; d = |M<sub>O</sub>|/R</div>
+  <div class="tw"><table>
+    <tr><th>Result</th><th>Meaning</th></tr>
+    <tr><td>R ≠ 0</td><td>System reduces to a single resultant force on the line found above</td></tr>
+    <tr><td>R = 0, M<sub>O</sub> ≠ 0</td><td>System reduces to a couple of moment M<sub>O</sub></td></tr>
+    <tr><td>R = 0, M<sub>O</sub> = 0</td><td>System is in equilibrium</td></tr>
+  </table></div>
+  <p><b>Parallel forces.</b> R = ΣF. For like parallel forces the resultant lies between them, nearer the larger force. For unlike parallel forces it lies outside, on the side of the larger force.</p>
+
+  <div class="panel">
+    <h3>Simulator · up to four forces</h3>
+    <div class="ctl">
+      <label class="f">Preset
+        <select id="rs-pre">
+          <option value="A">Like parallel forces</option>
+          <option value="E">Unlike parallel forces</option>
+          <option value="B" selected>General system</option>
+          <option value="C">Couple</option>
+          <option value="D">Concurrent, in equilibrium</option>
+        </select></label>
+    </div>
+    <div class="tw num"><table id="rs-tab"></table></div>
+    <p class="note">Edit any value. F in N, θ in degrees from +x (counter-clockwise), x and y in metres. Set F = 0 to switch a force off.</p>
+    <svg id="rs-svg" viewBox="0 0 400 400" role="img" aria-label="Force system with its resultant" style="max-width:520px;margin:.5rem auto 0"></svg>
+    <div class="kv">
+      <div class="k"><span>ΣF<sub>x</sub>, ΣF<sub>y</sub></span><div id="rs-c"></div></div>
+      <div class="k"><span>Resultant R, θ</span><div id="rs-r"></div></div>
+      <div class="k"><span>M<sub>O</sub> = ΣM about origin</span><div id="rs-m"></div></div>
+      <div class="k"><span>Line of action</span><div id="rs-l"></div></div>
+    </div>
+    <p><span class="status" id="rs-st"></span></p>
+  </div>
+
+  <div class="worked">
+    <h3>Worked example · like parallel forces</h3>
+    <p>10 N and 30 N act downward on a rod 4 m apart. R = 40 N. Taking moments about the 10 N force: 40 · x̄ = 30 · 4, so x̄ = 3 m from the 10 N force, nearer the larger force.</p>
+  </div>
+</section>
+
+<!-- ============ EQUILIBRIUM ============ -->
+<section class="view" id="v-equilibrium" hidden>
+  <span class="tag">Equilibrium</span>
+  <h2>Equilibrium, free body diagrams and Lami's theorem</h2>
+  <p>A body is in equilibrium when the resultant force and the resultant moment of all forces on it are zero.</p>
+  <div class="tw"><table>
+    <tr><th>System</th><th>Equations of equilibrium</th></tr>
+    <tr><td>Coplanar concurrent</td><td class="m">ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0</td></tr>
+    <tr><td>Coplanar parallel (say vertical)</td><td class="m">ΣF<sub>y</sub> = 0, ΣM = 0</td></tr>
+    <tr><td>Coplanar general</td><td class="m">ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0, ΣM = 0</td></tr>
+  </table></div>
+  <h3>Drawing a free body diagram</h3>
+  <ol>
+    <li>Isolate the body from its surroundings.</li>
+    <li>Draw all applied loads, including the weight at the centre of gravity.</li>
+    <li>Replace each support or contact with its reaction forces.</li>
+    <li>Mark dimensions and angles, choose axes, then write the equilibrium equations.</li>
+  </ol>
+  <h3>Lami's theorem</h3>
+  <p>If three concurrent, coplanar forces keep a body in equilibrium, each force is proportional to the sine of the angle between the other two.</p>
+  <div class="eq">F₁/sin α = F₂/sin β = F₃/sin γ &nbsp;&nbsp; (α between F₂ and F₃, β between F₃ and F₁, γ between F₁ and F₂)</div>
+
+  <div class="panel">
+    <h3>Simulator · weight held by two cables</h3>
+    <div class="ctl">
+      <label class="f"><span>Weight W <b id="lm-wl"></b></span><input type="range" id="lm-w" data-w="lm" min="50" max="1000" step="10" value="200"></label>
+      <label class="f"><span>Left cable angle α <b id="lm-al"></b></span><input type="range" id="lm-a" data-w="lm" min="10" max="80" step="1" value="30"></label>
+      <label class="f"><span>Right cable angle β <b id="lm-bl"></b></span><input type="range" id="lm-b" data-w="lm" min="10" max="80" step="1" value="50"></label>
+    </div>
+    <div class="plots">
+      <svg id="lm-s1" viewBox="0 0 360 280" role="img" aria-label="Weight suspended from two cables"></svg>
+      <svg id="lm-s2" viewBox="0 0 300 280" role="img" aria-label="Closed triangle of forces"></svg>
+    </div>
+    <div class="kv">
+      <div class="k"><span>T₁ (left)</span><div id="lm-t1"></div></div>
+      <div class="k"><span>T₂ (right)</span><div id="lm-t2"></div></div>
+      <div class="k"><span>Lami: T₁/cos β</span><div id="lm-r1"></div></div>
+      <div class="k"><span>Lami: T₂/cos α</span><div id="lm-r2"></div></div>
+      <div class="k"><span>Lami: W/sin(α+β)</span><div id="lm-r3"></div></div>
+      <div class="k"><span>ΣF<sub>x</sub>, ΣF<sub>y</sub> residual</span><div id="lm-res"></div></div>
+    </div>
+    <p class="note">The three forces at the knot form a closed triangle. The angle between T₂ and W is 90° + β, so sin of it is cos β; likewise for T₁.</p>
+  </div>
+
+  <div class="worked">
+    <h3>Worked example</h3>
+    <p>A 100 N weight hangs from two cables, each 45° to the horizontal. From ΣF<sub>x</sub> = 0, T₁ = T₂ = T. From ΣF<sub>y</sub> = 0, 2T sin 45° = 100, so T = 70.7 N. Lami agrees: T/cos 45° = 100/sin 90°.</p>
+  </div>
+</section>
+
+<!-- ============ BEAMS ============ -->
+<section class="view" id="v-beams" hidden>
+  <span class="tag">Equilibrium</span>
+  <h2>Support reactions of beams</h2>
+  <div class="tw"><table>
+    <tr><th>Support</th><th>Reactions</th><th>Unknowns</th></tr>
+    <tr><td>Roller</td><td>One force perpendicular to the supporting surface</td><td>1</td></tr>
+    <tr><td>Hinge (pin)</td><td>Horizontal and vertical components</td><td>2</td></tr>
+    <tr><td>Fixed (cantilever)</td><td>Horizontal, vertical and a moment</td><td>3</td></tr>
+  </table></div>
+  <p>A coplanar beam has three equilibrium equations, so it is statically determinate when it has three reaction unknowns. A hinge at one end plus a roller at the other gives exactly three.</p>
+  <h3>Equivalent point loads</h3>
+  <ul>
+    <li><b>Uniformly distributed load</b> (UDL) of intensity w over length l: resultant w·l at the midpoint.</li>
+    <li><b>Uniformly varying load</b> (UVL) rising from zero to w over length l: resultant ½ w l at l/3 from the larger end.</li>
+  </ul>
+  <div class="eq">Simply supported beam: ΣM<sub>A</sub> = 0 gives V<sub>B</sub>; ΣF<sub>y</sub> = 0 gives V<sub>A</sub>; ΣF<sub>x</sub> = 0 gives H<sub>A</sub></div>
+
+  <div class="panel">
+    <h3>Simulator · hinge A, roller B</h3>
+    <div class="ctl">
+      <label class="f"><span>Span L <b id="bm-Ll"></b></span><input type="range" id="bm-L" data-w="bm" min="2" max="10" step="0.5" value="6"></label>
+      <label class="f"><span>Point load P₁ <b id="bm-p1l"></b></span><input type="range" id="bm-p1" data-w="bm" min="0" max="50" step="1" value="20"></label>
+      <label class="f"><span>P₁ position from A <b id="bm-a1l"></b></span><input type="range" id="bm-a1" data-w="bm" min="0" max="6" step="0.1" value="2"></label>
+      <label class="f"><span>P₁ angle from vertical <b id="bm-t1l"></b></span><input type="range" id="bm-t1" data-w="bm" min="0" max="60" step="1" value="0"></label>
+      <label class="f"><span>Point load P₂ (vertical) <b id="bm-p2l"></b></span><input type="range" id="bm-p2" data-w="bm" min="0" max="50" step="1" value="10"></label>
+      <label class="f"><span>P₂ position from A <b id="bm-a2l"></b></span><input type="range" id="bm-a2" data-w="bm" min="0" max="6" step="0.1" value="5"></label>
+      <label class="f"><span>UDL intensity w <b id="bm-wl"></b></span><input type="range" id="bm-w" data-w="bm" min="0" max="20" step="1" value="5"></label>
+      <label class="f"><span>UDL start from A <b id="bm-sl"></b></span><input type="range" id="bm-s" data-w="bm" min="0" max="6" step="0.1" value="1"></label>
+      <label class="f"><span>UDL length <b id="bm-ull"></b></span><input type="range" id="bm-ul" data-w="bm" min="0" max="6" step="0.1" value="3"></label>
+    </div>
+    <svg id="bm-svg" viewBox="0 0 640 270" role="img" aria-label="Simply supported beam with loads and reactions"></svg>
+    <div class="kv">
+      <div class="k"><span>UDL resultant</span><div id="bm-W"></div></div>
+      <div class="k"><span>V<sub>B</sub> (from ΣM<sub>A</sub> = 0)</span><div id="bm-vb"></div></div>
+      <div class="k"><span>V<sub>A</sub> (from ΣF<sub>y</sub> = 0)</span><div id="bm-va"></div></div>
+      <div class="k"><span>H<sub>A</sub> (from ΣF<sub>x</sub> = 0)</span><div id="bm-ha"></div></div>
+      <div class="k"><span>Check ΣM<sub>B</sub></span><div id="bm-ck"></div></div>
+    </div>
+  </div>
+
+  <div class="worked">
+    <h3>Worked example</h3>
+    <p>Span 6 m with 12 kN at midspan. ΣM<sub>A</sub> = 0: V<sub>B</sub> × 6 = 12 × 3, so V<sub>B</sub> = 6 kN. ΣF<sub>y</sub> = 0: V<sub>A</sub> = 12 − 6 = 6 kN. For a 10 kN/m UDL over the whole 6 m, the 60 kN resultant acts at 3 m, giving 30 kN at each support.</p>
+  </div>
+</section>
+
+<!-- ============ PRACTICE ============ -->
+<section class="view v-r" id="v-practice" hidden>
+  <span class="tag">Revision</span>
+  <h2>Practice quiz</h2>
+  <p>Twelve questions on force systems and equilibrium. Explanations appear after each answer.</p>
+  <div class="panel" id="qz"></div>
+</section>
+
+<!-- ============ FORMULAE ============ -->
+<section class="view v-r" id="v-formulae" hidden>
+  <span class="tag">Revision</span>
+  <h2>Formula sheet</h2>
+  <h3>Force systems</h3>
+  <div class="tw"><table>
+    <tr><th>Quantity</th><th>Expression</th></tr>
+    <tr><td>Resultant of two forces</td><td class="m">R = √(P² + Q² + 2PQ cos α)</td></tr>
+    <tr><td>Direction from P</td><td class="m">tan φ = Q sin α / (P + Q cos α)</td></tr>
+    <tr><td>Resultant by components</td><td class="m">R = √((ΣFx)² + (ΣFy)²), θ = tan⁻¹(ΣFy/ΣFx)</td></tr>
+    <tr><td>Moment of a force</td><td class="m">M<sub>O</sub> = F·d = x Fy − y Fx</td></tr>
+    <tr><td>Varignon's theorem</td><td class="m">M<sub>O</sub>(R) = ΣM<sub>O</sub>(F)</td></tr>
+    <tr><td>Couple</td><td class="m">M = F·d</td></tr>
+    <tr><td>Line of action of R</td><td class="m">x = M<sub>O</sub>/Ry, y = −M<sub>O</sub>/Rx, d = |M<sub>O</sub>|/R</td></tr>
+    <tr><td>Like parallel forces</td><td class="m">R = ΣF, R·x̄ = ΣF·x</td></tr>
+  </table></div>
+  <h3>Equilibrium</h3>
+  <div class="tw"><table>
+    <tr><th>Quantity</th><th>Expression</th></tr>
+    <tr><td>General coplanar</td><td class="m">ΣFx = 0, ΣFy = 0, ΣM = 0</td></tr>
+    <tr><td>Lami's theorem</td><td class="m">F₁/sin α = F₂/sin β = F₃/sin γ</td></tr>
+    <tr><td>UDL resultant</td><td class="m">w·l at l/2</td></tr>
+    <tr><td>UVL resultant (0 to w)</td><td class="m">½·w·l at l/3 from the larger end</td></tr>
+    <tr><td>Roller / hinge / fixed unknowns</td><td class="m">1 / 2 / 3</td></tr>
+    <tr><td>Weight hung by two cables</td><td class="m">T₁ = W cos β / sin(α+β), T₂ = W cos α / sin(α+β)</td></tr>
+  </table></div>
+</section>
+</main>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const D2R=Math.PI/180;
+const F_='var(--f)',R_='var(--r)',M_='var(--m)',INK='var(--ink)',MU='var(--muted)';
+const n=(x,d=2)=>{const s=x.toFixed(d);return /^-0\.?0*$/.test(s)?s.slice(1):s;};
+const T=(x,y,t,col,anc)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"${anc?` text-anchor="${anc}"`:''}${col?` style="fill:${col}"`:''}>${t}</text>`;
+function arrow(x1,y1,x2,y2,col,w=2,dash=''){
+  const L=Math.hypot(x2-x1,y2-y1); if(L<2) return '';
+  const a=Math.atan2(y2-y1,x2-x1), s=6+w*1.5;
+  const ax=x2-s*Math.cos(a-.4), ay=y2-s*Math.sin(a-.4), bx=x2-s*Math.cos(a+.4), by=y2-s*Math.sin(a+.4);
+  return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="stroke:${col};stroke-width:${w};${dash?'stroke-dasharray:'+dash:''}"/>`+
+    `<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" style="fill:${col}"/>`;
+}
+function line(x1,y1,x2,y2,cls,extra){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls||'ax'}"${extra?` style="${extra}"`:''}/>`;}
+function momArc(cx,cy,r,ccw,col){
+  const pt=a=>[cx+r*Math.cos(a*D2R),cy-r*Math.sin(a*D2R)];
+  const a0=pt(ccw?20:160),a1=pt(ccw?160:20),pre=pt(ccw?150:30);
+  return `<path d="M${a0[0].toFixed(1)} ${a0[1].toFixed(1)} A${r} ${r} 0 0 ${ccw?0:1} ${a1[0].toFixed(1)} ${a1[1].toFixed(1)}" style="fill:none;stroke:${col};stroke-width:2.2"/>`+arrow(pre[0],pre[1],a1[0],a1[1],col,2.2);
+}
+
+/* ---------- Concurrent forces ---------- */
+function fs(){
+  const F=[],A=[],sub=['F₁','F₂','F₃'];
+  for(let i=1;i<=3;i++){F.push(+$('fs-f'+i).value);A.push(+$('fs-a'+i).value);$('fs-f'+i+'l').textContent=F[i-1]+' N';$('fs-a'+i+'l').textContent=A[i-1]+'°';}
+  const X=F.map((f,i)=>f*Math.cos(A[i]*D2R)), Y=F.map((f,i)=>f*Math.sin(A[i]*D2R));
+  const Rx=X[0]+X[1]+X[2], Ry=Y[0]+Y[1]+Y[2], R=Math.hypot(Rx,Ry);
+  let th=Math.atan2(Ry,Rx)/D2R; if(th<0) th+=360; if(R<1e-9) th=0;
+  let t='<tr><th>Force</th><th>F (N)</th><th>θ</th><th>Fx (N)</th><th>Fy (N)</th></tr>';
+  F.forEach((f,i)=>{t+=`<tr><td>${sub[i]}</td><td>${n(f,1)}</td><td>${A[i]}°</td><td>${n(X[i])}</td><td>${n(Y[i])}</td></tr>`;});
+  t+=`<tr><td><b>Σ</b></td><td></td><td></td><td><b>${n(Rx)}</b></td><td><b>${n(Ry)}</b></td></tr>`;
+  $('fs-tab').innerHTML=t;
+  $('fs-R').textContent=n(R)+' N'; $('fs-th').textContent=n(th)+'°';
+  const s=125/Math.max(...F,R,1), o=160;
+  let a=line(10,o,310,o)+line(o,10,o,310)+T(300,o-6,'x',MU,'end')+T(o+6,18,'y',MU);
+  F.forEach((f,i)=>{
+    a+=arrow(o,o,o+X[i]*s,o-Y[i]*s,F_,2);
+    if(f>0) a+=T(o+X[i]*s+(X[i]>=0?6:-6),o-Y[i]*s-5,sub[i],F_,X[i]>=0?'start':'end');
+  });
+  a+=line(o,o,o+Rx*s,o,'ax','stroke:var(--muted);stroke-dasharray:3 3')+line(o+Rx*s,o,o+Rx*s,o-Ry*s,'ax','stroke:var(--muted);stroke-dasharray:3 3');
+  a+=arrow(o,o,o+Rx*s,o-Ry*s,R_,3.2);
+  if(R>1) a+=T(o+Rx*s+(Rx>=0?8:-8),o-Ry*s+14,'R',R_,Rx>=0?'start':'end');
+  $('fs-s1').innerHTML=a;
+  const P=[[0,0]];for(let i=0;i<3;i++)P.push([P[i][0]+X[i],P[i][1]+Y[i]]);
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const sc=Math.min(240/Math.max(maxx-minx,1),240/Math.max(maxy-miny,1));
+  const cx=(minx+maxx)/2,cy=(miny+maxy)/2, mx=p=>160+(p[0]-cx)*sc, my=p=>160-(p[1]-cy)*sc;
+  let b='';
+  for(let i=0;i<3;i++){
+    b+=arrow(mx(P[i]),my(P[i]),mx(P[i+1]),my(P[i+1]),F_,2);
+    if(F[i]>0) b+=T((mx(P[i])+mx(P[i+1]))/2+6,(my(P[i])+my(P[i+1]))/2-6,sub[i],F_);
+  }
+  b+=arrow(mx(P[0]),my(P[0]),mx(P[3]),my(P[3]),R_,3.2)+`<circle cx="${mx(P[0])}" cy="${my(P[0])}" r="3.5" style="fill:${INK}"/>`;
+  if(R>1) b+=T((mx(P[0])+mx(P[3]))/2-8,(my(P[0])+my(P[3]))/2+14,'R',R_,'end');
+  $('fs-s2').innerHTML=b;
+}
+
+/* ---------- Moment of a force ---------- */
+function mo(){
+  const F=+$('mo-f').value,th=+$('mo-t').value,x=+$('mo-x').value,y=+$('mo-y').value;
+  $('mo-fl').textContent=F+' N';$('mo-tl').textContent=th+'°';$('mo-xl').textContent=x.toFixed(1)+' m';$('mo-yl').textContent=y.toFixed(1)+' m';
+  const ux=Math.cos(th*D2R),uy=Math.sin(th*D2R),Fx=F*ux,Fy=F*uy,a=x*Fy,b=-y*Fx,M=a+b;
+  $('mo-c').textContent=n(Fx)+', '+n(Fy)+' N';$('mo-a').textContent=n(a)+' N·m';$('mo-b').textContent=n(b)+' N·m';
+  $('mo-m').textContent=n(M)+' N·m '+(Math.abs(M)<5e-3?'':M>0?'(counter-clockwise)':'(clockwise)');
+  $('mo-d').textContent=n(Math.abs(M)/F,3)+' m';
+  const s=30,o=180,X=v=>o+v*s,Y=v=>o-v*s;
+  let g='';
+  for(let i=-6;i<=6;i++){g+=line(X(i),6,X(i),354,'ax','opacity:.5')+line(6,Y(i),354,Y(i),'ax','opacity:.5');}
+  g+=line(6,o,354,o,'ax','stroke:var(--muted)')+line(o,6,o,354,'ax','stroke:var(--muted)');
+  const t=-(x*ux+y*uy), fx=x+t*ux, fy=y+t*uy;
+  g+=line(X(x-8*ux),Y(y-8*uy),X(x+8*ux),Y(y+8*uy),'ax','stroke:var(--f);stroke-dasharray:5 4;opacity:.7');
+  if(Math.hypot(fx,fy)>0.02){
+    g+=line(X(0),Y(0),X(fx),Y(fy),'ax','stroke:var(--m);stroke-width:2')+`<circle cx="${X(fx)}" cy="${Y(fy)}" r="3" style="fill:${M_}"/>`;
+    g+=T(X(fx/2)+6,Y(fy/2)-4,'d',M_);
+  }
+  const L=F/25;
+  g+=arrow(X(x),Y(y),X(x+ux*L),Y(y+uy*L),F_,3)+`<circle cx="${X(x)}" cy="${Y(y)}" r="4" style="fill:${F_}"/>`+T(X(x)+8,Y(y)+14,'A',F_);
+  g+=`<circle cx="${o}" cy="${o}" r="4" style="fill:${INK}"/>`+T(o-12,o+16,'O',INK);
+  if(Math.abs(M)>5e-3) g+=momArc(o,o,26,M>0,M_);
+  g+=T(350,o-6,'x',MU,'end')+T(o+6,16,'y',MU);
+  $('mo-svg').innerHTML=g;
+}
+function cp(){
+  const F=+$('cp-f').value,d=+$('cp-d').value;
+  $('cp-fl').textContent=F+' N';$('cp-dl').textContent=d.toFixed(1)+' m';
+  $('cp-m').textContent=n(F*d)+' N·m';
+}
+
+/* ---------- General resultant ---------- */
+const PRE={
+  A:[[10,270,0,0],[30,270,4,0],[0,0,0,0],[0,0,0,0]],
+  E:[[30,90,0,0],[10,270,4,0],[0,0,0,0],[0,0,0,0]],
+  B:[[100,0,0,0],[80,90,4,0],[60,225,-3,3],[50,300,2,-4]],
+  C:[[20,90,0,0],[20,270,3,0],[0,0,0,0],[0,0,0,0]],
+  D:[[10,0,0,0],[10,120,0,0],[10,240,0,0],[0,0,0,0]]
+};
+function rsBuild(){
+  let t='<tr><th>Force</th><th>F (N)</th><th>θ (°)</th><th>x (m)</th><th>y (m)</th></tr>';
+  for(let i=0;i<4;i++){
+    t+=`<tr><td>F${'₁₂₃₄'[i]}</td>`+['f','t','x','y'].map(k=>`<td><input type="number" step="any" id="rs-${k}${i}" data-w="rs" aria-label="${k} of force ${i+1}"></td>`).join('')+'</tr>';
+  }
+  $('rs-tab').innerHTML=t;
+}
+function rsLoad(){
+  const p=PRE[$('rs-pre').value];
+  p.forEach((r,i)=>{['f','t','x','y'].forEach((k,j)=>{$('rs-'+k+i).value=r[j];});});
+  rs();
+}
+function rs(){
+  const rows=[];
+  for(let i=0;i<4;i++) rows.push(['f','t','x','y'].map(k=>+$('rs-'+k+i).value||0));
+  let Rx=0,Ry=0,M=0;
+  rows.forEach(r=>{const fx=r[0]*Math.cos(r[1]*D2R),fy=r[0]*Math.sin(r[1]*D2R);Rx+=fx;Ry+=fy;M+=r[2]*fy-r[3]*fx;});
+  const R=Math.hypot(Rx,Ry),eps=1e-6;
+  let th=Math.atan2(Ry,Rx)/D2R;if(th<0)th+=360;
+  $('rs-c').textContent=n(Rx)+', '+n(Ry)+' N';
+  $('rs-m').textContent=n(M)+' N·m';
+  const el=$('rs-st');let msg,ok=true;
+  if(R<eps&&Math.abs(M)<eps){msg='R = 0 and M = 0: equilibrium';$('rs-r').textContent='0';$('rs-l').textContent='none';}
+  else if(R<eps){msg='R = 0, M ≠ 0: reduces to a couple of '+n(Math.abs(M))+' N·m '+(M>0?'(counter-clockwise)':'(clockwise)');$('rs-r').textContent='0';$('rs-l').textContent='none';ok=false;}
+  else{
+    $('rs-r').textContent=n(R)+' N at '+n(th)+'°';
+    const xi=Math.abs(Ry)>eps?n(M/Ry,3)+' m':'parallel to x-axis';
+    const yi=Math.abs(Rx)>eps?n(-M/Rx,3)+' m':'parallel to y-axis';
+    $('rs-l').innerHTML='x-intercept '+xi+'<br>y-intercept '+yi+'<br>d from O = '+n(Math.abs(M)/R,3)+' m';
+    msg='Single resultant of '+n(R)+' N, equivalent to R at O plus a couple of '+n(M)+' N·m';
+  }
+  el.className='status '+(ok?'ok':'bad');el.textContent=msg;
+  const s=18,o=200,X=v=>o+v*s,Y=v=>o-v*s;
+  let g='';
+  for(let i=-10;i<=10;i+=2){g+=line(X(i),0,X(i),400,'ax','opacity:.5')+line(0,Y(i),400,Y(i),'ax','opacity:.5');}
+  g+=line(0,o,400,o,'ax','stroke:var(--muted)')+line(o,0,o,400,'ax','stroke:var(--muted)');
+  [-10,-5,5,10].forEach(v=>{g+=T(X(v),o+13,v,MU,'middle')+T(o+4,Y(v)+4,v,MU);});
+  g+=T(392,o-6,'x (m)',MU,'end')+T(o+6,12,'y (m)',MU);
+  const maxF=Math.max(...rows.map(r=>Math.abs(r[0])),R,1),len=f=>f/maxF*85;
+  rows.forEach((r,i)=>{
+    if(r[0]<=0) return;
+    const ux=Math.cos(r[1]*D2R),uy=Math.sin(r[1]*D2R),L=len(r[0]);
+    g+=arrow(X(r[2]),Y(r[3]),X(r[2])+ux*L,Y(r[3])-uy*L,F_,2.4)+`<circle cx="${X(r[2])}" cy="${Y(r[3])}" r="3" style="fill:${F_}"/>`;
+    g+=T(X(r[2])+ux*L+(ux>=0?6:-6),Y(r[3])-uy*L-4,'F'+'₁₂₃₄'[i],F_,ux>=0?'start':'end');
+  });
+  if(R>=eps){
+    const fx=M*Ry/(R*R),fy=-M*Rx/(R*R),ux=Rx/R,uy=Ry/R;
+    g+=line(X(fx)-ux*800,Y(fy)+uy*800,X(fx)+ux*800,Y(fy)-uy*800,'ax','stroke:var(--r);stroke-dasharray:6 4;opacity:.6');
+    g+=arrow(X(fx),Y(fy),X(fx)+ux*len(R),Y(fy)-uy*len(R),R_,3.6)+T(X(fx)+ux*len(R)+8,Y(fy)-uy*len(R)-8,'R',R_);
+  } else if(Math.abs(M)>=eps){g+=momArc(o,o,30,M>0,M_);}
+  g+=`<circle cx="${o}" cy="${o}" r="4" style="fill:${INK}"/>`+T(o-12,o+16,'O',INK);
+  $('rs-svg').innerHTML=g;
+}
+
+/* ---------- Lami ---------- */
+function lm(){
+  const W=+$('lm-w').value,a=+$('lm-a').value,b=+$('lm-b').value;
+  $('lm-wl').textContent=W+' N';$('lm-al').textContent=a+'°';$('lm-bl').textContent=b+'°';
+  const sab=Math.sin((a+b)*D2R),ca=Math.cos(a*D2R),sa=Math.sin(a*D2R),cb=Math.cos(b*D2R),sb=Math.sin(b*D2R);
+  const T1=W*cb/sab,T2=W*ca/sab;
+  $('lm-t1').textContent=n(T1)+' N';$('lm-t2').textContent=n(T2)+' N';
+  $('lm-r1').textContent=n(T1/cb);$('lm-r2').textContent=n(T2/ca);$('lm-r3').textContent=n(W/sab);
+  $('lm-res').textContent=n(-T1*ca+T2*cb,4)+', '+n(T1*sa+T2*sb-W,4);
+  const K=[180,120],e1=[K[0]-115*ca,K[1]-115*sa],e2=[K[0]+115*cb,K[1]-115*sb];
+  let s=line(K[0]-70,K[1],K[0]-5,K[1],'ax','stroke-dasharray:3 3')+line(K[0]+5,K[1],K[0]+70,K[1],'ax','stroke-dasharray:3 3');
+  s+=line(e1[0],e1[1],K[0],K[1],'ax','stroke:var(--ink);stroke-width:2')+line(K[0],K[1],e2[0],e2[1],'ax','stroke:var(--ink);stroke-width:2');
+  [e1,e2].forEach(p=>{s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6" style="fill:${INK}"/>`;});
+  s+=`<rect x="152" y="196" width="56" height="38" style="fill:var(--surface2);stroke:var(--ink);stroke-width:1.5"/>`+line(K[0],K[1],K[0],196,'ax','stroke:var(--ink);stroke-width:2');
+  s+=T(180,220,'W',INK,'middle')+arrow(K[0],K[1],K[0],K[1]+62,INK,2.4)+T(K[0]+8,K[1]+48,'W',INK);
+  s+=arrow(K[0],K[1],K[0]-62*ca,K[1]-62*sa,F_,2.6)+T(K[0]-62*ca-4,K[1]-62*sa-8,'T₁',F_,'end');
+  s+=arrow(K[0],K[1],K[0]+62*cb,K[1]-62*sb,F_,2.6)+T(K[0]+62*cb+4,K[1]-62*sb-8,'T₂',F_);
+  s+=T(K[0]-52,K[1]+14,'α='+a+'°',MU,'middle')+T(K[0]+52,K[1]+14,'β='+b+'°',MU,'middle');
+  $('lm-s1').innerHTML=s;
+  const v=[[-T1*ca,T1*sa],[T2*cb,T2*sb],[0,-W]];
+  const P=[[0,0]];v.forEach((d,i)=>P.push([P[i][0]+d[0],P[i][1]+d[1]]));
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const sc=Math.min(230/Math.max(maxx-minx,1),200/Math.max(maxy-miny,1)),cx=(minx+maxx)/2,cy=(miny+maxy)/2;
+  const mx=p=>150+(p[0]-cx)*sc,my=p=>140-(p[1]-cy)*sc,col=[F_,F_,INK],lab=['T₁','T₂','W'];
+  let t='';
+  v.forEach((d,i)=>{
+    t+=arrow(mx(P[i]),my(P[i]),mx(P[i+1]),my(P[i+1]),col[i],2.6);
+    t+=T((mx(P[i])+mx(P[i+1]))/2+(i===0?-8:8),(my(P[i])+my(P[i+1]))/2,lab[i],col[i],i===0?'end':'start');
+  });
+  t+=T(150,268,'closed triangle: ΣF = 0',MU,'middle');
+  $('lm-s2').innerHTML=t;
+}
+
+/* ---------- Beam ---------- */
+function bm(){
+  const L=+$('bm-L').value;
+  ['bm-a1','bm-a2','bm-s'].forEach(id=>{const e=$(id);e.max=L;if(+e.value>L)e.value=L;});
+  const s0=+$('bm-s').value,ue=$('bm-ul');ue.max=(L-s0).toFixed(2);if(+ue.value>L-s0)ue.value=(L-s0).toFixed(2);
+  const P1=+$('bm-p1').value,a1=+$('bm-a1').value,t1=+$('bm-t1').value,P2=+$('bm-p2').value,a2=+$('bm-a2').value,w=+$('bm-w').value,ul=+ue.value;
+  $('bm-Ll').textContent=L+' m';$('bm-p1l').textContent=P1+' kN';$('bm-a1l').textContent=a1.toFixed(1)+' m';$('bm-t1l').textContent=t1+'°';
+  $('bm-p2l').textContent=P2+' kN';$('bm-a2l').textContent=a2.toFixed(1)+' m';$('bm-wl').textContent=w+' kN/m';$('bm-sl').textContent=s0.toFixed(1)+' m';$('bm-ull').textContent=ul.toFixed(1)+' m';
+  const P1v=P1*Math.cos(t1*D2R),P1h=P1*Math.sin(t1*D2R),Wd=w*ul,xc=s0+ul/2;
+  const VB=(P1v*a1+P2*a2+Wd*xc)/L,VA=P1v+P2+Wd-VB,HA=-P1h;
+  const MB=VA*L-P1v*(L-a1)-P2*(L-a2)-Wd*(L-xc);
+  $('bm-W').textContent=n(Wd,1)+' kN at '+n(xc,2)+' m';
+  $('bm-vb').textContent=n(VB)+' kN ↑';$('bm-va').textContent=n(VA)+' kN ↑';
+  $('bm-ha').textContent=P1h<1e-9?'0':n(P1h)+' kN ←';$('bm-ck').textContent=n(MB,4)+' kN·m';
+  const x0=60,x1=580,by=140,X=m=>x0+m*(x1-x0)/L;
+  let g=`<rect x="${x0}" y="${by-4}" width="${x1-x0}" height="8" style="fill:var(--ink)"/>`;
+  g+=`<polygon points="${x0},${by+4} ${x0-14},${by+28} ${x0+14},${by+28}" style="fill:var(--surface2);stroke:var(--ink);stroke-width:1.5"/>`+line(x0-22,by+28,x0+22,by+28,'ax','stroke:var(--ink);stroke-width:2');
+  g+=`<polygon points="${x1},${by+4} ${x1-14},${by+24} ${x1+14},${by+24}" style="fill:var(--surface2);stroke:var(--ink);stroke-width:1.5"/>`+`<circle cx="${x1-8}" cy="${by+29}" r="4" style="fill:var(--ink)"/><circle cx="${x1+8}" cy="${by+29}" r="4" style="fill:var(--ink)"/>`+line(x1-22,by+34,x1+22,by+34,'ax','stroke:var(--ink);stroke-width:2');
+  g+=T(x0,by+58,'A',INK,'middle')+T(x1,by+58,'B',INK,'middle');
+  if(w>0&&ul>0){
+    const xa=X(s0),xb=X(s0+ul);
+    g+=`<rect x="${xa}" y="${by-34}" width="${xb-xa}" height="28" style="fill:var(--f);opacity:.18"/>`+line(xa,by-34,xb,by-34,'ax','stroke:var(--f);stroke-width:2');
+    for(let x=xa;x<=xb+0.1;x+=Math.max(16,(xb-xa)/12)) g+=arrow(x,by-34,x,by-6,F_,1.5);
+    g+=T((xa+xb)/2,by-40,'w = '+w+' kN/m',F_,'middle');
+  }
+  if(P2>0){g+=arrow(X(a2),by-76,X(a2),by-5,F_,3)+T(X(a2)+6,by-80,'P₂ = '+P2+' kN',F_);}
+  if(P1>0){
+    const sx=Math.sin(t1*D2R),cx=Math.cos(t1*D2R),tx=X(a1),ty=by-5;
+    g+=arrow(tx-70*sx,ty-70*cx,tx,ty,F_,3)+T(tx-70*sx-4,ty-70*cx-6,'P₁ = '+P1+' kN'+(t1?' ('+t1+'°)':''),F_,'end');
+  }
+  g+=arrow(x0,by+100,x0,by+36,R_,3)+T(x0+8,by+100,'V_A = '+n(VA)+' kN',R_);
+  g+=arrow(x1,by+100,x1,by+42,R_,3)+T(x1-8,by+100,'V_B = '+n(VB)+' kN',R_,'end');
+  if(P1h>1e-9) g+=arrow(x0-4,by,x0-48,by,R_,3)+T(x0-48,by-8,'H_A = '+n(P1h)+' kN',R_);
+  $('bm-svg').innerHTML=g;
+}
+
+/* ---------- Quiz ---------- */
+const QZ=[
+ {q:'Two forces of 30 N and 40 N act at right angles. Their resultant is:',o:['10 N','50 N','70 N','35 N'],a:1,e:'R = √(30² + 40²) = 50 N.'},
+ {q:'Varignon\'s theorem states that the moment of a resultant about a point equals:',o:['the sum of the forces','the algebraic sum of the moments of the individual forces about that point','the product of the forces','the difference of the largest two forces'],a:1,e:'Moments of the components (or of the forces the resultant replaces) add algebraically about the same point.'},
+ {q:'The moment of a couple depends on:',o:['the force and the position of the moment centre','the force and the perpendicular distance between the two forces','the moment centre only','the resultant force'],a:1,e:'M = F·d. A couple has no resultant force, so its moment is the same about every point.'},
+ {q:'Moving a force F parallel to itself through a distance d requires adding:',o:['a force F/d','a couple of moment F·d','a couple of moment F/d','nothing'],a:1,e:'The added couple compensates the moment change, giving an equivalent force–couple system.'},
+ {q:'For a coplanar general force system in equilibrium:',o:['ΣFx = 0 only','ΣFx = 0, ΣFy = 0, ΣM = 0','ΣM = 0 only','ΣF = 1'],a:1,e:'Both the resultant force and the resultant moment must vanish.'},
+ {q:'Lami\'s theorem applies to:',o:['any number of forces','two parallel forces','three concurrent coplanar forces in equilibrium','a couple'],a:2,e:'Three concurrent coplanar forces in equilibrium form a closed triangle, giving the sine rule.'},
+ {q:'A roller support provides:',o:['one reaction perpendicular to the surface','horizontal and vertical reactions','a moment only','three reactions'],a:0,e:'A roller cannot resist motion along the surface, so it supplies only a normal reaction.'},
+ {q:'A UDL of 10 kN/m acts over 6 m. Its equivalent point load is:',o:['10 kN at 3 m','60 kN at 3 m from its start','60 kN at 6 m','30 kN at 2 m'],a:1,e:'The resultant is w·l = 60 kN at the midpoint of the loaded length.'},
+ {q:'A simply supported beam of span 6 m carries 12 kN at midspan. Each reaction is:',o:['3 kN','6 kN','12 kN','4 kN'],a:1,e:'By symmetry V_A = V_B = 12/2 = 6 kN.'},
+ {q:'Like parallel forces of 10 N and 30 N act 4 m apart. The resultant acts at what distance from the 10 N force?',o:['1 m','2 m','3 m','4 m'],a:2,e:'R = 40 N. Moments about the 10 N force: 40·x = 30·4, so x = 3 m.'},
+ {q:'A system has ΣF = 0 but ΣM ≠ 0. It reduces to:',o:['a single force','a couple','equilibrium','a force and a couple'],a:1,e:'With no resultant force, only a net moment remains: a couple.'},
+ {q:'A 100 N weight hangs from two cables, each at 45° to the horizontal. The tension in each cable is about:',o:['50 N','70.7 N','100 N','141 N'],a:1,e:'2T sin 45° = 100, so T = 70.7 N.'}
+];
+let qi=0,qs=0,qa=false;
+function qz(){
+  const box=$('qz');
+  if(qi>=QZ.length){
+    box.innerHTML=`<h3>Result</h3><p style="font:700 2rem var(--fd);margin:.2rem 0">${qs} / ${QZ.length}</p><p>${qs>=10?'Strong command of statics fundamentals.':qs>=7?'Good. Revisit the questions you missed in the topic pages.':'Review the topic pages and simulators, then try again.'}</p><button id="qr">Restart</button>`;
+    $('qr').onclick=()=>{qi=0;qs=0;qa=false;qz();};
+    return;
+  }
+  const d=QZ[qi];
+  box.innerHTML=`<h3>Question ${qi+1} of ${QZ.length}</h3><div class="prog"><div style="width:${qi/QZ.length*100}%"></div></div><p style="font-weight:500">${d.q}</p>`+
+    d.o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')+`<div id="qx"></div>`;
+  qa=false;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(qa) return; qa=true;
+    const i=+b.dataset.i;
+    if(i===d.a) qs++;
+    box.querySelectorAll('.opt').forEach(x=>{const j=+x.dataset.i; if(j===d.a)x.classList.add('right'); else if(j===i)x.classList.add('wrong');});
+    $('qx').innerHTML=`<p class="note"><b>${i===d.a?'Correct.':'Incorrect.'}</b> ${d.e}</p><button id="qn">${qi+1<QZ.length?'Next question':'See result'}</button>`;
+    $('qn').onclick=()=>{qi++;qz();};
+  });
+}
+
+/* ---------- Routing ---------- */
+const VIEWS=['force-systems','moments','resultant','equilibrium','beams','practice','formulae'];
+function route(){
+  const h=location.hash.slice(1), id=VIEWS.includes(h)?h:VIEWS[0];
+  VIEWS.forEach(v=>{$('v-'+v).hidden=v!==id;});
+  document.querySelectorAll('.nav a').forEach(a=>{
+    if(a.getAttribute('href')==='#'+id) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
+}
+const W={fs,mo,cp,rs,lm,bm};
+rsBuild();
+document.querySelectorAll('[data-w]').forEach(el=>{
+  const f=W[el.dataset.w];
+  el.addEventListener('input',f); el.addEventListener('change',f);
+});
+$('rs-pre').addEventListener('change',rsLoad);
+rsLoad(); [fs,mo,cp,lm,bm].forEach(f=>f());
+qz();
+window.addEventListener('hashchange',route); route();
+</script>
+
+</body></html>
